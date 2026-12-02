@@ -323,7 +323,7 @@ async function createDocuments(){
             paragraphs.push(
 
                 new Paragraph(
-                    `${row["Straße"]} | ${row["Hausnr"]} | ${row["Zählernummer"]}`
+                    `${row["Straße"]} | ${row["Haus-Nr."]}| ${row["Energieart"]} | ${row["Zähler"]}`
                 )
 
             );
