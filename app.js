@@ -129,6 +129,14 @@ function updatePersons(){
 
     });
 
+    if(people.length > 0){
+
+        document.getElementById(
+            "personSelect"
+        ).value = people[0];
+
+    }
+    
     renderStreets();
 }
 
@@ -208,6 +216,12 @@ function saveLocal(){
         "assignments",
         JSON.stringify(assignments)
     );
+
+    localStorage.setItem(
+        "people",
+        JSON.stringify(people)
+    );
+
 }
 
 document
@@ -355,3 +369,12 @@ async function createDocuments(){
         );
     }
 }
+
+document
+.getElementById("createDocs")
+.addEventListener(
+    "click",
+    createDocuments
+);
+
+updatePersons();
