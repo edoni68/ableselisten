@@ -1,0 +1,18 @@
+body{
+    background:#f7f7f7;
+}
+
+#streetContainer{
+    max-height:500px;
+    overflow:auto;
+    background:white;
+    padding:15px;
+    border-radius:8px;
+}
+
+.person-item{
+    background:white;
+    padding:8px;
+    margin-bottom:5px;
+    border-radius:4px;
+}
