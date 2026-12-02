@@ -17,7 +17,10 @@ let streets =
         localStorage.getItem("streets")
     ) || [];
 
-let excelData = [];
+let excelData =
+    JSON.parse(
+        localStorage.getItem("excelData")
+    ) || [];
 
 // ======================
 // Hilfsfunktion
@@ -40,6 +43,11 @@ function saveLocal() {
         JSON.stringify(streets)
     );
 
+    localStorage.setItem(
+        "excelData",
+        JSON.stringify(excelData)
+    );
+    
     console.log("Gespeichert");
 }
 
@@ -78,7 +86,7 @@ function loadExcel(e) {
             XLSX.utils.sheet_to_json(
                 worksheet
             );
-
+  
         streets = [
             ...new Set(
                 excelData.map(
@@ -156,8 +164,16 @@ function updatePersons() {
         div.className =
             "person-item";
 
-        div.textContent =
-            person;
+        div.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center">
+                <span>${person}</span>
+                <button
+                    class="btn btn-sm btn-danger delete-person"
+                    data-name="${person}">
+                    🗑️
+                </button>
+            </div>
+        `;
 
         list.appendChild(div);
 
@@ -175,6 +191,44 @@ function updatePersons() {
 
     renderStreets();
 }
+
+document.addEventListener("click", e => {
+
+    if (
+        e.target.classList.contains(
+            "delete-person"
+        )
+    ) {
+
+        const name =
+            e.target.dataset.name;
+
+        if (
+            confirm(
+                `"${name}" wirklich löschen?`
+            )
+        ) {
+
+            const index =
+                people.indexOf(name);
+
+            if (index > -1) {
+
+                people.splice(
+                    index,
+                    1
+                );
+
+            }
+
+            delete assignments[name];
+
+            saveLocal();
+
+            updatePersons();
+        }
+    }
+});
 
 // ======================
 // Person gewechselt
@@ -209,29 +263,74 @@ function renderStreets() {
 
     streets.forEach(street => {
 
-        const checked =
-            assignments[person]?.includes(
-                street
-            );
+        const isUnassigned =
+            getUnassignedStreets()
+            .includes(street);
+                
+                const checked =
+                    assignments[person]?.includes(
+                        street
+                    );
 
         const div =
             document.createElement("div");
 
-        div.classList.add("mb-1");
+       div.classList.add(
+            "mb-1",
+            "p-1",
+            "rounded"
+        );
+        
+        if (isUnassigned) {
+        
+            div.classList.add(
+                "bg-warning-subtle"
+            );
+        
+        }
+
 
         div.innerHTML = `
-            <label>
+            <label class="w-100">
                 <input
                     type="checkbox"
                     value="${street}"
                     ${checked ? "checked" : ""}
                 >
+            
                 ${street}
+            
+                ${
+                    isUnassigned
+                    ? '<span class="badge bg-warning text-dark ms-2">nicht zugeordnet</span>'
+                    : ''
+                }
             </label>
-        `;
+            `;
+}
 
-        container.appendChild(div);
-    });
+// ======================
+// unzugeordnete Straßen anzeigen
+// ======================
+
+function getUnassignedStreets() {
+
+    const assigned =
+        new Set();
+
+    Object.values(assignments)
+        .forEach(list => {
+
+            list.forEach(street =>
+                assigned.add(street)
+            );
+
+        });
+
+    return streets.filter(
+        street =>
+            !assigned.has(street)
+    );
 }
 
 // ======================
