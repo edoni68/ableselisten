@@ -1,4 +1,7 @@
-const people = [];
+const people =
+    JSON.parse(
+        localStorage.getItem("people")
+    ) || [];
 let excelData = [];
 let streets = [];
 
