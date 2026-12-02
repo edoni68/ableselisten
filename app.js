@@ -136,3 +136,23 @@ function updatePersons() {
 
         div.className =
    
+function saveLocal() {
+
+    console.log("saveLocal ausgeführt");
+    console.log("people", people);
+
+    localStorage.setItem(
+        "people",
+        JSON.stringify(people)
+    );
+
+    localStorage.setItem(
+        "assignments",
+        JSON.stringify(assignments)
+    );
+
+    localStorage.setItem(
+        "streets",
+        JSON.stringify(streets)
+    );
+}
