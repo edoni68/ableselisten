@@ -1,6 +1,6 @@
-// =====================
-// LocalStorage laden
-// =====================
+// ======================
+// Daten laden
+// ======================
 
 const people =
     JSON.parse(
@@ -19,13 +19,37 @@ let streets =
 
 let excelData = [];
 
-// =====================
+// ======================
+// Hilfsfunktion
+// ======================
+
+function saveLocal() {
+
+    localStorage.setItem(
+        "people",
+        JSON.stringify(people)
+    );
+
+    localStorage.setItem(
+        "assignments",
+        JSON.stringify(assignments)
+    );
+
+    localStorage.setItem(
+        "streets",
+        JSON.stringify(streets)
+    );
+
+    console.log("Gespeichert");
+}
+
+// ======================
 // Excel laden
-// =====================
+// ======================
 
 document
-.getElementById("excelFile")
-.addEventListener("change", loadExcel);
+    .getElementById("excelFile")
+    .addEventListener("change", loadExcel);
 
 function loadExcel(e) {
 
@@ -35,13 +59,15 @@ function loadExcel(e) {
 
     const reader = new FileReader();
 
-    reader.onload = function(evt) {
+    reader.onload = function (evt) {
 
-        const data = new Uint8Array(evt.target.result);
+        const data =
+            new Uint8Array(evt.target.result);
 
-        const workbook = XLSX.read(data, {
-            type: "array"
-        });
+        const workbook =
+            XLSX.read(data, {
+                type: "array"
+            });
 
         const worksheet =
             workbook.Sheets[
@@ -61,10 +87,7 @@ function loadExcel(e) {
             )
         ];
 
-        localStorage.setItem(
-            "streets",
-            JSON.stringify(streets)
-        );
+        saveLocal();
 
         renderStreets();
     };
@@ -72,20 +95,18 @@ function loadExcel(e) {
     reader.readAsArrayBuffer(file);
 }
 
-// =====================
+// ======================
 // Mitarbeiter anlegen
-// =====================
+// ======================
 
 document
-.getElementById("addPersonBtn")
-.addEventListener("click", addPerson);
+    .getElementById("addPersonBtn")
+    .addEventListener("click", addPerson);
 
 function addPerson() {
 
     const input =
-        document.getElementById(
-            "newPerson"
-        );
+        document.getElementById("newPerson");
 
     const name =
         input.value.trim();
@@ -93,36 +114,34 @@ function addPerson() {
     if (!name) return;
 
     if (people.includes(name)) {
-        alert("Mitarbeiter existiert bereits.");
+        alert("Mitarbeiter existiert bereits");
         return;
     }
 
     people.push(name);
 
-    assignments[name] = [];
-
-    input.value = "";
+    if (!assignments[name]) {
+        assignments[name] = [];
+    }
 
     saveLocal();
+
+    input.value = "";
 
     updatePersons();
 }
 
-// =====================
+// ======================
 // Mitarbeiter anzeigen
-// =====================
+// ======================
 
 function updatePersons() {
 
     const list =
-        document.getElementById(
-            "personList"
-        );
+        document.getElementById("personList");
 
     const select =
-        document.getElementById(
-            "personSelect"
-        );
+        document.getElementById("personSelect");
 
     if (!list || !select) return;
 
@@ -135,24 +154,92 @@ function updatePersons() {
             document.createElement("div");
 
         div.className =
-   
-function saveLocal() {
+            "person-item";
 
-    console.log("saveLocal ausgeführt");
-    console.log("people", people);
+        div.textContent =
+            person;
 
-    localStorage.setItem(
-        "people",
-        JSON.stringify(people)
-    );
+        list.appendChild(div);
 
-    localStorage.setItem(
-        "assignments",
-        JSON.stringify(assignments)
-    );
+        const option =
+            document.createElement("option");
 
-    localStorage.setItem(
-        "streets",
-        JSON.stringify(streets)
-    );
+        option.value =
+            person;
+
+        option.textContent =
+            person;
+
+        select.appendChild(option);
+    });
+
+    renderStreets();
 }
+
+// ======================
+// Person gewechselt
+// ======================
+
+document
+    .getElementById("personSelect")
+    .addEventListener(
+        "change",
+        renderStreets
+    );
+
+// ======================
+// Straßen anzeigen
+// ======================
+
+function renderStreets() {
+
+    const container =
+        document.getElementById(
+            "streetContainer"
+        );
+
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    const person =
+        document.getElementById(
+            "personSelect"
+        ).value;
+
+    streets.forEach(street => {
+
+        const checked =
+            assignments[person]?.includes(
+                street
+            );
+
+        const div =
+            document.createElement("div");
+
+        div.classList.add("mb-1");
+
+        div.innerHTML = `
+            <label>
+                <input
+                    type="checkbox"
+                    value="${street}"
+                    ${checked ? "checked" : ""}
+                >
+                ${street}
+            </label>
+        `;
+
+        container.appendChild(div);
+    });
+}
+
+// ======================
+// Zuordnung speichern
+// ======================
+
+document
+    .getElementById("saveAssignments")
+    .addEventListener(
+        "click",
+        saveAssignment
